@@ -17,6 +17,16 @@ SILO API는 시뮬레이터를 제어하는데 사용하는 응용프로그램 �
 `int NodeDelete(NODE *);`
 노드 구조체를 삭제한다.
 
+`NODE * NodeMakeCopy(NODE *);`
+노드를 복사한다. 같은 시뮬레이터에서 하나의 새로운 노드 구조체가 생성되며 이 구조체의 주소값을 반환한다.
+
+`int NodeTypeCopy(NODE * dst, NODE * src);`
+노드의 타입만 복사한다. 데이터 영역도 같이 복사한다.
+
+`int NodeMoveSimu(SIMU *, NODE *);`
+노드가 속한 시뮬레이터를 바꾼다. 내부적으로는 노드 생성과 삭제, NodeTypeCopy를 이용하도록 되어있다.
+
+
 `NODEID NodeGetID(SIMU *);`
 현재 사용 가능한 노드 번호를 얻는다. 다음 값은 자동으로 변한다.
 
@@ -36,7 +46,7 @@ int NodeSetMemSrce(NODE *, DEFT_ADDR);
 int NodeSetMemDest(NODE *, DEFT_ADDR);`
 노드의 각 저장공간의 크기를 설정한다. 단 이 크기는 바이트 단위가 아니라 각 공간별로 최소 사이즈가 존재한다. 즉 1로 설정해도 실제로 1바이트가 아닐수도 있다.
 
-`void NodeSetType(NODE * node, void (\*fn)(NODE\*));`
+`void NodeSetType(NODE * node, void (*fn)(NODE*));`
 노드 포인터 node의 처리 함수를 fn으로 설정한다.
 
 `void NodeSetAttr(NODE * node, DEFT_WORD attr, DEFT_ADDR index);`
@@ -46,9 +56,6 @@ int NodeSetMemDest(NODE *, DEFT_ADDR);`
 노드 포인터 node의 포트 번호 port의 목적지를 전달 규격 dest로 설정한다.
 
 # 시뮬레이터(Simulator)
-`int SimuInit(void);`
-시뮬레이터를 초기화한다.
-
 `SIMU * SimuCreate(void);`
 시뮬레이터를 생성한다.
 `int SimuDelete(SIMU *);`
