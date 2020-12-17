@@ -52,7 +52,7 @@ SILO API는 시뮬레이터를 제어하는데 사용하는 응용프로그램 �
 **int NodeSetMemDest(NODE \*, DEFT_ADDR);**  
 노드의 각 저장공간의 크기를 설정한다. 단 이 크기는 바이트 단위가 아니라 각 공간별로 최소 사이즈가 존재한다. 즉 1로 설정해도 실제로 1바이트가 아닐수도 있다.
 
-**void NodeSetType(NODE \* node, void (\*fn)(NODE*));**  
+**void NodeSetType(NODE \* node, void (\*fn)(NODE\*));**  
 노드 포인터 node의 처리 함수를 fn으로 설정한다.
 
 **void NodeSetAttr(NODE \* node, DEFT_WORD attr, DEFT_ADDR index);**  
