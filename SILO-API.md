@@ -30,7 +30,7 @@ SILO API는 시뮬레이터를 제어하는데 사용하는 응용프로그램 �
 노드가 속한 시뮬레이터를 바꾼다. 내부적으로는 노드 생성과 삭제, NodeTypeCopy를 이용하도록 되어있다.
 
 
-**NODEID NodeGetID(struct SystemNode *);**  
+**NODEID NodeGetID(struct SystemNode \*);**  
 현재 사용 가능한 노드 번호를 얻는다. 다음 값은 자동으로 변한다.
 
 
