@@ -17,8 +17,12 @@ SILO API는 시뮬레이터를 제어하는데 사용하는 응용프로그램 �
 **int NodeDelete(NODE \*);**  
 노드 구조체를 삭제한다.
 
+**DEFT_ADDR NodeCreateMany(SIMU \* simu, NODE \*\* buffer, DEFT_ADDR size);**  
+**DEFT_ADDR NodeDeleteMany(NODE \*\* buffer, DEFT_ADDR size);**  
+노드 구조체 여러개를 생성하거나 삭제한다. 생성이 정상적으로 되었으면 매개변수 size 만큼의 값을 반환하지만 문제가 발생한 경우 정상적으로 생성하거나 삭제한 개수만을 반환한다.
+
 **NODE * NodeMakeCopy(NODE \*);**  
-노드를 복사한다. 같은 시뮬레이터에서 하나의 새로운 노드 구조체가 생성되며 이 구조체의 주소값을 반환한다. 기본적으로 
+노드를 복사한다. 같은 시뮬레이터에서 하나의 새로운 노드 구조체가 생성되며 이 구조체의 주소값을 반환한다.
 
 **int NodeTypeCopy(NODE \* dst, NODE \* src);**  
 노드의 타입만 복사한다. 데이터 영역은 복사하지 않는다.
