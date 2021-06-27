@@ -6,105 +6,150 @@ SILO API는 시뮬레이터를 제어하는데 사용하는 응용프로그램 �
 * 라이브러리 관리
 * 기타 특수한 기능
 
-# 노드(Node)
+# 타입 정의(Type Define)
+## 기본 타입(Basic Types)
 
-**int NodeInit();**  
-노드 관리 모듈을 초기화한다.
+기본 타입의 크기들
+```
+#define SILO_WORD long long
+#define SILO_ADDR long long
 
-**NODE \* NodeCreate(SIMU \*);**  
-노드를 생성하고 구조체의 주소값을 반환한다. 만약 생성에 실패하면 NULL 포인터를 반환한다.
+typedef unsigned SILO_WORD DEFT_WORD;
+typedef unsigned SILO_ADDR DEFT_ADDR;
 
-**int NodeDelete(NODE \*);**  
-노드 구조체를 삭제한다.
+typedef DEFT_WORD SIGNALSIZE;
+typedef unsigned int NODEID;
+typedef unsigned int PORTID;
 
-**DEFT_ADDR NodeCreateMany(SIMU \* simu, NODE \*\* buffer, DEFT_ADDR size);**  
-**DEFT_ADDR NodeDeleteMany(NODE \*\* buffer, DEFT_ADDR size);**  
-노드 구조체 여러개를 생성하거나 삭제한다. 생성이 정상적으로 되었으면 매개변수 size 만큼의 값을 반환하지만 문제가 발생한 경우 정상적으로 생성하거나 삭제한 개수만을 반환한다. buffer은 생성된 노드 구조체 포인터들을 담거나 삭제할 노드 구조체의 포인터들을 나타낸다. size는 삭제할 노드의 개수이다. 반드시 size는 buffer의 전체 크기를 sizeof(void *)로 나눈 값과 같거나 작아야 한다.
+#define BASICMEM 4096
+```
 
-**NODE * NodeMakeCopy(NODE \*);**  
-노드를 복사한다. 같은 시뮬레이터에서 하나의 새로운 노드 구조체가 생성되며 이 구조체의 주소값을 반환한다.
+## 신호 처리(Signal)
+신호 타입(Signal Type)
+```
+typedef struct silo_signal_class {
+    void * base; // 데이터의 시작지점에 대한 포인터
+    size_t size; // 데이터의 절대크기
+    unsigned int type; // 데이터의 자료형식 (사용하지 않음)
+} Signal;
+```
 
-**int NodeTypeCopy(NODE \* dst, NODE \* src);**  
-노드의 타입만 복사한다. 데이터 영역은 복사하지 않는다.
+디지털 신호 타입(DigitalSig_t)
+```
+typedef struct {
+        VALUE value;
+        STATE state;
+} DigitalSig_t;
+```
 
-**int NodeDataCopy(NODE \* dst, NODE \* src);**  
-노드의 데이터만 복사한다. 같은 노드 타입을 가지지만 데이터값이 다른 경우 사용한다.
-
-**int NodeMoveSimu(SIMU \*, NODE \*);**  
-노드가 속한 시뮬레이터를 바꾼다. 내부적으로는 노드 생성과 삭제, NodeTypeCopy를 이용하도록 되어있다.
-
-
-**NODEID NodeGetID(struct SystemNode \*);**  
-현재 사용 가능한 노드 번호를 얻는다. 다음 값은 자동으로 변한다.
-
-
-**void NodeSetID(struct SystemNode \*, NODEID);**  
-더 이상 사용하지 않는 노드 번호를 반납해준다. 이는 노드를 삭제했을때 다음에 사용할 수 있는 노드 번호를 얻기 쉽게 해준다.
-
-**NODEID NodeGetNumber(SIMU \*);**  
-현재 노드의 숫자를 반환한다.
-
-**NODEID NodeGetLastID(SIMU \*);**  
-마지막 노드의 번호를 반환한다.
-
-**NODE \* NodeGetPtr(SIMU \*, NODEID)**  
-노드 번호를 이용하여 구조체의 주소를 얻는다.
-## 노드 속성
-**int NodeSetMemAttr(NODE \*, DEFT_ADDR);**  
-**int NodeSetMemData(NODE \*, DEFT_ADDR);**  
-**int NodeSetMemSrce(NODE \*, DEFT_ADDR);**  
-**int NodeSetMemDest(NODE \*, DEFT_ADDR);**  
-노드의 각 저장공간의 크기를 설정한다. 단 이 크기는 바이트 단위가 아니라 각 공간별로 최소 사이즈가 존재한다. 즉 1로 설정해도 실제로 1바이트가 아닐수도 있다.
-
-**void NodeSetType(NODE \* node, void (\*fn)(NODE\*));**  
-노드 포인터 node의 처리 함수를 fn으로 설정한다.
-
-**void NodeSetAttr(NODE \* node, DEFT_WORD attr, DEFT_ADDR index);**  
-노드 포인터 node의 index번째 속성값을 attr로 설정한다.
-
-**void NodeSetDest(NODE \* node, PORTID port, SENDFORM dest);**  
-노드 포인터 node의 포트 번호 port의 목적지를 전달 규격 dest로 설정한다.
+요약 \:
+1. Signal은 어떤 데이터든 담을 수 있는 타입.
+2. DigitalSig_t는 리비전 이전의 SIGNAL과 대응되는 타입.
 
 
-# 시뮬레이터(Simulator)
-**SIMU \* SimuCreate(void);**  
-시뮬레이터를 생성한다.
+## 회로(Circuit)
+***'src/include/circuit/circuit.h'***  
 
-**int SimuDelete(SIMU \*);**  
-시뮬레이터를 삭제한다.
+**게이트 함수 타입**
+```
+typedef int CircuitGate_t(Circuit *);
+```
 
-**void SimuTickMode(struct SystemThread \*);**  
-시뮬레이터를 틱-모드로 설정한다.
+**회로 데이터 구조체**
+```
+struct silo_NodeData {
+        void * base;
+        size_t size;
+};
+```
 
-**void SimuStepMode(struct SystemThread \*);**  
-시뮬레이터를 스텝모드로 설정한다.
+**회로 데이터와 속성 타입 정의**
+```
+typedef struct silo_NodeData * CircuitData_t;
+typedef const struct silo_NodeData * CircuitAttr_t;
+```
 
-**bool SimuGetSimMode(struct SystemThread \*);**  
-시뮬레이터의 현재 모드를 알아낸다.
+**회로 구조체 정의**
+```
+typedef struct silo_CircuitStruct {
+    int  nodeid;
+    CircuitGate_t *gate;
 
-**int Simulate(SIMU \*);**  
-시뮬레이션을 하는 함수, 지정된 모드로 1회 시뮬레이션한다.
-## 신호 처리
-**void SendSignal (SENDFORM, SIGNAL);**  
-노드에 시그널을 보낼때 사용하는 함수.
+    CircuitData_t *data;
+    int dataSize;
+    CircuitAttr_t *attr;
+    int attrSize;
 
-**void Transfer(SENDFORM, SIGNAL);**  
-SendSignal() 함수와 비슷하지만 simu.needmake 값을 true로 설정한다.
-## 시뮬레이터 관리
-**void SimuResetNextExec(void);**  
-nextexec의 목록을 초기화한다.
+    CircuitPort_t *port;
+    int portSize;
+    CircuitWire_t *wire; // Port Output
+    int wireSize;
 
-**void SimuResetSentList(void);**  
-sentlist의 목록을 초기화한다.
+    int WaitTNum;
+    int sendcount;
+    struct silo_node_lock *lock;
+} Circuit;
+```
 
-**void SimuListofNextExec(void);**  
-nextexec의 목록을 출력한다.
+전달 주소 구조체 타입 정의
+```
+typedef struct silo_CircuitAddress {
+    Circuit * target;
+    PORTID    portid;
+} SendTarget;
+```
 
-**void SimuListofSentList(void);**  
-sentlist의 목록을 출력한다.
+전달 상태
+```
+enum PropagateState {
+        PROPSTAT_NULL = 0, PROPSTAT_SEND, PROPSTAT_WAIT
+};
+```
+PROPSTAT_NULL은 신호가 전달되지 않았음을 나타내고 PROPSTAT_SEND는 전달되었으나 회로를 점유하는 스레드가 없음을 나타낸다. PROPSTAT_WAIT은 회로를 점유하는 스레드가 있을때만 사용된다.  
 
-**int SimuThreadSetNum(SIMU \*, unsigned long long);**  
-스레드 개수를 설정한다. 만약 현재 스레드 개수보다 적은 값이면 스레드를 취소시킨다.
 
-**unsigned long long SimuThreadGetNum(struct SystemThread \*);**  
-현재의 스레드 개수를 반환한다.
+## 회로 입출력(Circuit I/O)
+***'src/include/circuit/circuit_io.h'***  
+요약\: Port는 회로에 들어가는 입력, Wire는 다른 회로에 전달되는 출력.
+
+입력 포트의 정의
+```
+typedef Signal CircuitPort_t;
+```
+
+출력 포트의 정의
+```
+typedef struct silo_CircuitPO_Physical {
+    SendTarget *list;
+    enum PropagateState *stat;
+    int size;
+} CircuitWire_t;
+```
+
+# 함수 원형(Prototype)
+## 회로(Circuit)
+
+### 관리 함수
+**int CircuitInit();**  
+**Circuit \* CircuitCreate(void);**  
+**int CircuitDelete(Circuit \*);**  
+
+### 멀티스레드 동기화
+**void CircuitThreadSetLock(Circuit \*, struct silo_node_lock \*);**  
+**void CircuitThreadLock(Circuit \*);**  
+**void CircuitThreadUnlock(Circuit \*);**  
+**int CircuitThreadWait(Circuit \*);**  
+
+**int CircuitSyncGetCount(Circuit \*);**  
+**int CircuitSyncSetCount(Circuit \*);**  
+
+### 회로 실행
+**int CircuitExecute(Circuit \*);**  
+
+
+## 시뮬레이터(Simulator)
+**int SimuInit(void);**  
+**int Simulate(SIMU \*);**
+
+## 신호(Signal)
+**void SendSignal (SendTarget, Signal);**  
