@@ -143,7 +143,8 @@ typedef struct silo_CircuitPO_Physical {
 **int CircuitSyncGetCount(Circuit \*);**  
 **int CircuitSyncSetCount(Circuit \*);**  
 
-### 회로 실행
+### 회로
+int CircuitPropagate(CircuitWire_t *, Signal);  
 **int CircuitExecute(Circuit \*);**  
 
 
